@@ -4,9 +4,7 @@ open Set Metric
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2609_22407.main := by
   intro n Ω C ho hc _ hC x hx ξ hξ hnear
-  have hξout : ξ ∉ Ω := by
-    have h := hξ.2
-    rwa [ho.interior_eq] at h
+  have hξout : ξ ∉ Ω := ho.interior_eq ▸ hξ.2
   have hproper : Ω ≠ univ := fun h => hξout (h ▸ mem_univ ξ)
   have hξcl : ξ ∈ closure Ω := frontier_subset_closure hξ
   have segment_mem (y : EuclideanSpace ℝ (Fin n)) (hy : y ∈ Ω) (t : ℝ)
@@ -14,8 +12,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2609_22407.main := by
     rw [← ho.interior_eq]
     exact hc.combo_interior_closure_mem_interior
       (ho.interior_eq.symm ▸ hy) hξcl (sub_pos.mpr ht₁) ht₀ (by ring)
-  refine ⟨segment_mem x hx, ?_⟩
-  intro t ht₀ ht₁
+  refine ⟨segment_mem x hx, fun t ht₀ ht₁ => ?_⟩
   let z := (1 - t) • x + t • ξ
   let r := infDist x (frontier Ω)
   have hcoef : 0 < 1 - t := sub_pos.mpr ht₁
@@ -45,16 +42,11 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2609_22407.main := by
     apply (le_infDist ⟨ξ, hξ⟩).mpr
     intro y hy
     by_contra! h
-    have hyo : y ∉ Ω := by
-      have h' := hy.2
-      rwa [ho.interior_eq] at h'
-    exact hyo (hnew (mem_ball.mpr (dist_comm z y ▸ h)))
+    exact (ho.interior_eq ▸ hy.2 : y ∉ Ω) (hnew (mem_ball.mpr (dist_comm z y ▸ h)))
   have hbase : dist x ξ / C ≤ r := by
     apply (div_le_iff₀ (by linarith : 0 < C)).mpr
     simpa [r, mul_comm] using hnear.le
-  have hmin : min t (1 - t) * (dist x ξ / C) ≤ (1 - t) * r :=
-    mul_le_mul (min_le_right _ _) hbase (by positivity) hcoef.le
   calc
     (1 / C) * min t (1 - t) * dist x ξ = min t (1 - t) * (dist x ξ / C) := by ring
-    _ ≤ (1 - t) * r := hmin
+    _ ≤ (1 - t) * r := mul_le_mul (min_le_right _ _) hbase (by positivity) hcoef.le
     _ ≤ infDist z (frontier Ω) := hinf

@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a141240
-import Mathlib
 
 /-!
 OEIS A141240, assuming the Bunyakovsky conjecture as stated. For `Q ≥ 1` the polynomial
@@ -16,9 +15,7 @@ open OMA.S_oeis_a141240 Polynomial
 
 lemma no_rat_sq_five (q : ℚ) : q ^ 2 ≠ 5 := by
   intro h
-  have hirr : Irrational (Real.sqrt 5) := by
-    have := Nat.prime_five.irrational_sqrt
-    simpa using this
+  have hirr : Irrational (Real.sqrt 5) := by simpa using Nat.prime_five.irrational_sqrt
   have h' : ((q : ℝ)) ^ 2 = 5 := by exact_mod_cast h
   exact hirr ⟨|q|, by rw [← h', Real.sqrt_sq_eq_abs, Rat.cast_abs]⟩
 
@@ -34,10 +31,7 @@ lemma exists_k (hB : Bunyakovsky) (Q : ℕ) (hQ : 1 ≤ Q) : ∃ k : ℕ, 1 ≤ 
     ring
   have hprim : f.IsPrimitive := by
     intro r hr
-    have h0 : r ∣ f.coeff 0 := (Polynomial.C_dvd_iff_dvd_coeff r f).mp hr 0
-    have hc : f.coeff 0 = -1 := by simp [hf]
-    rw [hc] at h0
-    exact isUnit_of_dvd_one ((dvd_neg).mp h0)
+    exact isUnit_of_dvd_one (by simpa [hf] using (Polynomial.C_dvd_iff_dvd_coeff r f).mp hr 0)
   have hirr : Irreducible f := by
     rw [Polynomial.IsPrimitive.Int.irreducible_iff_irreducible_map_cast hprim]
     apply Polynomial.irreducible_of_degree_le_three_of_not_isRoot
@@ -95,9 +89,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a141240.main := by
       norm_num
     | succ n ih =>
       have hne : {k : ℕ | 1 ≤ k ∧ (g (P n) k).Prime}.Nonempty := exists_k hB (P n) ih
-      have hmem := Nat.sInf_mem hne
-      have hp : (g (P n) (leastK (P n))).Prime := hmem.2
-      show 1 ≤ g (P n) (leastK (P n))
-      exact hp.one_lt.le
+      exact (Nat.sInf_mem hne).2.one_lt.le
   intro n
   exact exists_k hB (P n) (hpos n)
