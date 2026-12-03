@@ -9,32 +9,19 @@ lemma prime_case (n p x a t : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hpn : p ∣ n
   haveI := Fact.mk hp
   have h2lt : 2 < p := lt_of_le_of_ne hp.two_le (Ne.symm hp2)
   haveI : Fact (2 < p) := ⟨h2lt⟩
-  have hy : ((x : ZMod p)) ^ 2 = 2 := by
-    have h : ((x ^ 2 : ℕ) : ZMod p) = ((2 : ℕ) : ZMod p) := by
-      rw [ZMod.natCast_eq_natCast_iff]
-      exact hx.of_dvd hpn
-    push_cast at h
-    exact h
+  have hy : (x : ZMod p) ^ 2 = 2 := by exact_mod_cast (ZMod.natCast_eq_natCast_iff _ _ _).2 (hx.of_dvd hpn)
   have h2p : (2 : ZMod p) ^ ((n - 1) / 2) = -1 := by
-    have := congrArg (ZMod.castHom hpn (ZMod p)) h2
-    rw [map_pow, map_neg, map_one, map_ofNat] at this
-    exact this
+    have := congrArg (ZMod.castHom hpn (ZMod p)) h2; rwa [map_pow, map_neg, map_one, map_ofNat] at this
   obtain ⟨z, hz⟩ : ∃ z : ZMod p, z = (x : ZMod p) ^ t := ⟨_, rfl⟩
   have hz1 : z ^ (2 ^ (a + 1)) = -1 := by
     have e : t * 2 ^ (a + 1) = 2 * (2 ^ a * t) := by ring
     rw [hz, ← pow_mul, e, pow_mul, hy, ← hk, h2p]
-  have hne : (-1 : ZMod p) ≠ 1 := ZMod.neg_one_ne_one
   have hz2 : z ^ (2 ^ (a + 1 + 1)) = 1 := by
     rw [pow_succ 2 (a + 1), pow_mul, hz1, neg_one_sq]
   have hord : orderOf z = 2 ^ (a + 1 + 1) :=
-    orderOf_eq_prime_pow (by rw [hz1]; exact hne) hz2
-  have hz0 : z ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow (by positivity)] at hz1
-    exact (neg_ne_zero.mpr one_ne_zero) hz1.symm
-  have := ZMod.orderOf_dvd_card_sub_one hz0
-  rw [hord] at this
-  exact this
+    orderOf_eq_prime_pow (by rw [hz1]; exact ZMod.neg_one_ne_one) hz2
+  have hz0 : z ≠ 0 := by rintro rfl; simp at hz1
+  exact hord ▸ ZMod.orderOf_dvd_card_sub_one hz0
 
 lemma two_nonres (n : ℕ) (hn : 3 ≤ n) (hodd : Odd n)
     (h2 : (2 : ZMod n) ^ ((n - 1) / 2) = -1) (x : ℕ) (hx : x ^ 2 ≡ 2 [MOD n]) : False := by

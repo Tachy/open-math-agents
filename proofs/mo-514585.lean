@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_514585
-import Mathlib
 
 open OMA.S_mo_514585
 
@@ -10,19 +9,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_514585.main := by
     let z := x - p i
     have hm : 0 < m := hw _
     obtain ⟨l, u, hl, hlo, hhi⟩ := hcomm i
-    have hn : (Lower e z m).Nonempty := by
-      refine ⟨-u, ?_⟩
-      change e (-u) * m ≤ z
-      rw [map_neg, neg_mul]
-      have := neg_abs_le z
-      linarith
-    have hb : BddAbove (Lower e z m) := by
-      refine ⟨u, ?_⟩
-      intro r hr
+    have hn : (Lower e z m).Nonempty := ⟨-u, by
+      change e (-u) * m ≤ z; rw [map_neg, neg_mul]; linarith [neg_abs_le z]⟩
+    have hb : BddAbove (Lower e z m) := ⟨u, fun r hr => by
       change e r * m ≤ z at hr
       apply he.le_iff_le.mp
       apply le_of_mul_le_mul_right _ hm
-      exact hr.trans ((le_abs_self z).trans hhi)
+      exact hr.trans ((le_abs_self z).trans hhi)⟩
     have hci : c i = sSup (Lower e z m) := hc i
     intro t ht
     change |z - e (c i) * m| < e t * m
@@ -31,11 +24,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_514585.main := by
       have := le_csSup hb h
       rw [← hci] at this
       linarith
-    have hminus : ∃ r ∈ Lower e z m, c i - t < r := by
-      apply exists_lt_of_lt_csSup hn
-      rw [← hci]
-      linarith
-    obtain ⟨r, hr, hr'⟩ := hminus
+    obtain ⟨r, hr, hr'⟩ := exists_lt_of_lt_csSup hn (by rw [← hci]; linarith : c i - t < _)
     change e r * m ≤ z at hr
     have hh := (mul_lt_mul_of_pos_right (he hr') hm).trans_le hr
     change ¬ e (c i + t) * m ≤ z at hplus
@@ -66,7 +55,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_514585.main := by
   have hle : w (y i) ≤ w (y j) := by
     rcases h.eq_or_lt with h' | h'
     · rw [h']
-    · have hh := hdom _ _ h' 1 zero_lt_one
-      simpa [abs_of_pos (hw _)] using hh.le
-  have hpos : 0 ≤ e l := by exact (show e 0 < e l from he hl).le.trans' (by simp)
+    · simpa [abs_of_pos (hw _)] using (hdom _ _ h' 1 zero_lt_one).le
+  have hpos : 0 ≤ e l := map_zero e ▸ (he hl).le
   exact (not_lt_of_ge ((mul_le_mul_of_nonneg_left hle hpos).trans hlo)) (hsmall l hl)
