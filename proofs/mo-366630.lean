@@ -9,11 +9,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_366630.main := by
   let f : Fin (n * n + 1) → ℝ := fun i => if i = 0 then n else 1
   refine ⟨G, inferInstanceAs (DecidableRel (starGraph (0 : Fin (n * n + 1))).Adj), ?_, f, ?_, ?_⟩
   · intro v w hw
-    have h := (isTree_starGraph (0 : Fin (n * n + 1))).isAcyclic
-    have hp := (h.isPath_iff_isTrail w).mpr hw
-    have := h.subsingleton_path v v
-    have eq : (⟨w, hp⟩ : G.Path v v) = ⟨.nil, .nil⟩ := Subsingleton.elim _ _
-    exact congrArg (fun p : G.Path v v => p.val.length) eq
+    simp [w.isPath_iff_eq_nil.1 (((isTree_starGraph _).isAcyclic.isPath_iff_isTrail w).2 hw)]
   · intro hf
     have h := congrFun hf 0
     simp [f, Nat.ne_of_gt hn] at h
